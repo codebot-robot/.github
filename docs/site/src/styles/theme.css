@@ -1,0 +1,439 @@
+/*
+ * Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* Light-only Starlight theme using Inter Variable + JetBrains Mono Variable.
+ *
+ * Starlight semantically inverts its color vars between themes:
+ *   --sl-color-white: highest-contrast text on the current bg
+ *   --sl-color-black: the page bg
+ *   --sl-color-gray-1 (darkest text) -> gray-7 (lightest bg)
+ *
+ * Overrides are duplicated under :root, [data-theme='light'], and
+ * [data-theme='dark'] so the initial SSR paint is already light-mode.
+ */
+
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+:root,
+:root[data-theme='light'],
+:root[data-theme='dark'] {
+  /* Typography */
+  --sl-font: 'Inter Variable', system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, sans-serif;
+  --sl-font-system-mono: 'JetBrains Mono Variable', ui-monospace,
+    SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Semantic color tokens — light-mode values under both themes */
+  --sl-color-white: #0f1721;
+  --sl-color-gray-1: #1e2734;
+  --sl-color-gray-2: #3a4556;
+  --sl-color-gray-3: #556170;
+  --sl-color-gray-4: #7a8393;
+  --sl-color-gray-5: #c8ced8;
+  --sl-color-gray-6: #eef1f5;
+  --sl-color-gray-7: #f6f8fa;
+  --sl-color-black: #ffffff;
+
+  /* Surfaces */
+  --sl-color-bg: #ffffff;
+  --sl-color-bg-nav: #ffffff;
+  --sl-color-bg-sidebar: #f6f8fa;
+  --sl-color-bg-inline-code: #f0f4f8;
+  --sl-color-bg-accent: #00add8;
+
+  /* Text */
+  --sl-color-text: #1e2734;
+  --sl-color-text-accent: #0092b8;
+  --sl-color-text-invert: #ffffff;
+
+  /* Hairlines / borders */
+  --sl-color-hairline: #e4e8ee;
+  --sl-color-hairline-shade: #d6dbe3;
+  --sl-color-hairline-light: #eef1f5;
+
+  /* Accent ramp (Go cyan) */
+  --sl-color-accent-low: #e6f7fb;
+  --sl-color-accent: #00add8;
+  --sl-color-accent-high: #0092b8;
+
+  /* Content measure + type scale */
+  --sl-content-width: 62rem;
+  --sl-line-height: 1.7;
+  --sl-text-base: 1rem;
+}
+
+/* Hero layout */
+.hero h1,
+.hero .tagline {
+  color: var(--sl-color-white);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.5rem;
+  padding-block: 2rem;
+}
+.hero .stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.5rem, calc(1.5rem + 1vw), 2rem);
+  text-align: center;
+}
+.hero .copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+.hero .copy > * {
+  max-width: 54ch;
+}
+.hero h1 {
+  font-size: clamp(2rem, calc(1rem + 4vw), 3.5rem);
+  line-height: 1.15;
+  font-weight: 600;
+  margin: 0;
+}
+.hero .tagline {
+  font-size: clamp(1rem, calc(0.9rem + 0.6vw), 1.25rem);
+  color: var(--sl-color-gray-2);
+  line-height: 1.5;
+}
+.hero .actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 1.25rem;
+  margin-top: 0.5rem;
+}
+
+/* Hero action pills */
+.sl-link-button {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 999rem;
+  display: inline-flex;
+  font-size: 0.95rem;
+  font-weight: 500;
+  gap: 0.5em;
+  line-height: 1.2;
+  padding: 0.55rem 1.25rem;
+  text-decoration: none;
+  transition: background-color 120ms ease, border-color 120ms ease,
+    transform 120ms ease;
+  white-space: nowrap;
+}
+.sl-link-button:hover {
+  transform: translateY(-1px);
+}
+.sl-link-button.primary {
+  background-color: var(--sl-color-accent);
+  color: #ffffff;
+  border-color: var(--sl-color-accent);
+}
+.sl-link-button.primary:hover {
+  background-color: var(--sl-color-accent-high);
+  border-color: var(--sl-color-accent-high);
+  color: #ffffff;
+}
+.sl-link-button.secondary {
+  background-color: #29beb0;
+  color: #ffffff;
+  border-color: #29beb0;
+}
+.sl-link-button.secondary:hover {
+  background-color: #1fa093;
+  border-color: #1fa093;
+  color: #ffffff;
+}
+.sl-link-button.minimal {
+  background-color: transparent;
+  color: var(--sl-color-gray-2);
+  border-color: var(--sl-color-hairline);
+}
+.sl-link-button.minimal:hover {
+  color: var(--sl-color-accent);
+  border-color: var(--sl-color-accent);
+}
+.sl-link-button.icon-only {
+  padding: 0.55rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  justify-content: center;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Focus ring */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 2px;
+}
+
+/* Inline code */
+.sl-markdown-content :not(pre) > code {
+  border: 1px solid var(--sl-color-hairline);
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+  background: var(--sl-color-bg-inline-code);
+  color: var(--sl-color-gray-1);
+}
+
+/* --- Project Catalog --- */
+.project-catalog {
+  margin-top: 2rem;
+}
+
+.catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 2rem;
+  padding: 0.85rem 1rem;
+  background: var(--sl-color-gray-7);
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 10px;
+}
+
+.catalog-search-label {
+  flex: 1 1 16rem;
+}
+
+#project-filter {
+  width: 100%;
+  padding: 0.5rem 0.85rem;
+  font-family: var(--sl-font);
+  font-size: 0.95rem;
+  color: var(--sl-color-gray-1);
+  background: #ffffff;
+  border: 1px solid var(--sl-color-hairline-shade);
+  border-radius: 7px;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+#project-filter:focus {
+  border-color: var(--sl-color-accent);
+  box-shadow: 0 0 0 3px rgba(0, 173, 216, 0.14);
+  outline: none;
+}
+
+.catalog-count {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--sl-color-gray-3);
+  white-space: nowrap;
+}
+
+.catalog-empty {
+  padding: 2rem;
+  text-align: center;
+  color: var(--sl-color-gray-3);
+  background: var(--sl-color-gray-7);
+  border: 1px dashed var(--sl-color-hairline-shade);
+  border-radius: 10px;
+}
+
+.catalog-section {
+  margin-top: 2.5rem;
+}
+
+.catalog-section:first-of-type {
+  margin-top: 0;
+}
+
+.catalog-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+.catalog-section-header h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--sl-color-white);
+  scroll-margin-top: 5rem;
+}
+
+.section-anchor {
+  color: inherit;
+  text-decoration: none;
+}
+
+.section-anchor:hover {
+  color: var(--sl-color-accent-high);
+}
+
+.category-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.55rem;
+  height: 1.4rem;
+  padding: 0 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: var(--sl-font-system-mono);
+  color: var(--sl-color-accent-high);
+  background: var(--sl-color-accent-low);
+  border-radius: 999rem;
+}
+
+.catalog-section-summary {
+  margin: 0.6rem 0 1.15rem;
+  font-size: 0.95rem;
+  color: var(--sl-color-gray-3);
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1rem;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1.15rem 1.25rem;
+  background: #ffffff;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 10px;
+  transition: border-color 120ms ease, box-shadow 120ms ease,
+    transform 120ms ease;
+}
+
+.project-card:hover {
+  border-color: var(--sl-color-accent);
+  box-shadow: 0 2px 16px rgba(0, 173, 216, 0.1);
+  transform: translateY(-1px);
+}
+
+.project-card-top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.project-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.project-title a {
+  color: var(--sl-color-white);
+  text-decoration: none;
+}
+
+.project-title a:hover {
+  color: var(--sl-color-accent-high);
+}
+
+.project-repo {
+  align-self: flex-start;
+  font-family: var(--sl-font-system-mono);
+  font-size: 0.78rem;
+  color: var(--sl-color-gray-3);
+  background: var(--sl-color-gray-7);
+  border: 1px solid var(--sl-color-hairline-light);
+  border-radius: 5px;
+  padding: 0.1rem 0.4rem;
+}
+
+.project-description {
+  margin: 0;
+  flex: 1 1 auto;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--sl-color-gray-2);
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.25rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--sl-color-hairline-light);
+}
+
+.project-link {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--sl-color-accent-high);
+  text-decoration: none;
+}
+
+.project-link:hover {
+  text-decoration: underline;
+}
+
+.project-link-docs {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999rem;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+}
+
+.project-link-docs:hover {
+  background: var(--sl-color-accent);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+/* Tables */
+.sl-markdown-content table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+}
+.sl-markdown-content table th,
+.sl-markdown-content table td {
+  border-bottom: 1px solid var(--sl-color-hairline);
+  padding: 0.6rem 0.75rem;
+  vertical-align: top;
+}
+.sl-markdown-content table th {
+  text-align: left;
+  background: var(--sl-color-gray-7);
+  color: var(--sl-color-gray-1);
+  font-weight: 600;
+}
