@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}}</title>
+  <meta name="description" content="{{.Description}}">
+  <link rel="icon" type="image/svg+xml" href="{{url "favicon.svg"}}">
+  <link rel="stylesheet" href="{{url "style.css"}}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{url "/"}}">
+        <img class="brand-icon" src="{{url "favicon.svg"}}" alt="" width="24" height="24">
+        <span>GKE Labs</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="{{url "/"}}"{{if eq .ActiveNav "projects"}} aria-current="page"{{end}}>Projects</a>
+        <a href="{{url "contributing/"}}"{{if eq .ActiveNav "contributing"}} aria-current="page"{{end}}>Contributing</a>
+        <a href="https://github.com/gke-labs">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    {{template "content" .}}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="disclaimer">
+        Projects under <a href="https://github.com/gke-labs">gke-labs</a> are licensed under the
+        <a href="https://github.com/gke-labs/.github/blob/main/LICENSE">Apache 2.0 License</a>.
+        They are experimental, are <strong>not</strong> officially supported Google products, and
+        are not eligible for the Google Open Source Software Vulnerability Rewards Program.
+      </p>
+      <p class="footer-links">
+        <a href="{{url "/"}}">Catalog</a>
+        <span aria-hidden="true">·</span>
+        <a href="{{url "contributing/"}}">Contributing</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://opensource.google/conduct/">Community Guidelines</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
