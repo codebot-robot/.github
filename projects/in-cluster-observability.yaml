@@ -1,0 +1,36 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: in-cluster-observability
+title: Ollie (In-Cluster Observability)
+category: Networking, Observability & Storage
+description: Transparent eBPF-based L4/L7 network observability for Kubernetes with K8s identity attached, in-cluster PromQL, and HPA autoscaling on captured traffic.
+homepage: https://gke-labs.github.io/in-cluster-observability/
+github:
+  fullName: gke-labs/in-cluster-observability
+  url: https://github.com/gke-labs/in-cluster-observability
+  description: Transparent eBPF-based network observability for Kubernetes workloads. Zero-instrumentation L4 + L7 metrics   with K8s identity attached, scrapable on a single Prometheus URL per node. Built on OpenTelemetry eBPF   Instrumentation.
+  homepage: https://gke-labs.github.io/in-cluster-observability/
+  language: Go
+  topics:
+    - ebpf
+    - golang
+    - kubernetes
+    - monitoring
+    - network-observability
+    - obi
+    - observability
+    - opentelemetry
+    - prometheus
+  archived: false
