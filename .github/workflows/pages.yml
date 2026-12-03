@@ -1,0 +1,100 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.pull_request.number) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # ratchet:actions/setup-go@v7.1.0
+        with:
+          go-version-file: 'go.mod'
+      - name: Run tests
+        run: go test ./...
+      - name: Configure Pages
+        id: pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # ratchet:actions/configure-pages@v6.0.0
+      - name: Build and verify site
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          set -euo pipefail
+          projects_dir="projects"
+          if [ ! -d "$projects_dir" ]; then
+            projects_dir="$(mktemp -d)"
+            trap 'rm -rf "$projects_dir"' EXIT
+          fi
+          base_url="/.github"
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            base_url="${PAGES_BASE_PATH}"
+          fi
+          go run ./cmd/build-site -projects "$projects_dir" -out dist -base-url "$base_url"
+          for f in index.html contributing/index.html 404.html style.css favicon.svg; do
+            test -s "dist/$f"
+          done
+          prefix="${base_url%/}"
+          while IFS= read -r html; do
+            for ref in $(grep -oE '(href|src)="/[^"#?]*' "$html" | sed -E 's/^(href|src)="//' | sort -u || true); do
+              if [ -n "$prefix" ] && [ "$ref" != "$prefix" ] && [[ "$ref" != "$prefix/"* ]]; then
+                echo "Link $ref in $html missing base prefix $prefix" >&2
+                exit 1
+              fi
+              rel="${ref#"$prefix"}"
+              rel="${rel#/}"
+              test -f "dist/${rel}" -o -f "dist/${rel%/}/index.html"
+            done
+          done < <(find dist -name '*.html')
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # ratchet:actions/upload-pages-artifact@v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write # deploy the generated site to GitHub Pages
+      id-token: write # mint OIDC token for GitHub Pages deployment
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # ratchet:actions/deploy-pages@v5.0.1
