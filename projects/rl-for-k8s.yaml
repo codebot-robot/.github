@@ -13,6 +13,8 @@
 # limitations under the License.
 
 name: rl-for-k8s
+category: Sandboxes & Dev Environments
+description: Exploring reinforcement learning solutions and execution workflows on Kubernetes.
 github:
   fullName: gke-labs/rl-for-k8s
   url: https://github.com/gke-labs/rl-for-k8s

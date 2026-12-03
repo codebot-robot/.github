@@ -13,6 +13,8 @@
 # limitations under the License.
 
 name: kueue-addons
+category: Scheduling, Scaling & Workloads
+description: Experimental controllers, ecosystem integrations, and scheduling tooling for Kueue, including dynamic quota orchestration, maintenance integrations, and accelerator slices.
 github:
   fullName: gke-labs/kueue-addons
   url: https://github.com/gke-labs/kueue-addons

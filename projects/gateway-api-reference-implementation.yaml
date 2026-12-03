@@ -13,6 +13,9 @@
 # limitations under the License.
 
 name: gateway-api-reference-implementation
+title: Gateway API Reference Implementation (GARI)
+category: Networking, Observability & Storage
+description: Minimal, pure-Go reference implementation of the Kubernetes Gateway API prioritizing clarity, full feature coverage, and opt-in HTTP/3 (QUIC) support.
 github:
   fullName: gke-labs/gateway-api-reference-implementation
   url: https://github.com/gke-labs/gateway-api-reference-implementation

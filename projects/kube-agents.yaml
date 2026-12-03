@@ -13,6 +13,9 @@
 # limitations under the License.
 
 name: kube-agents
+category: AI Agents & Operations
+description: Autonomous agentic harness for Kubernetes — proactive fleet audits, declarative GitOps remediation, and ChatOps in one place.
+homepage: https://gke-labs.github.io/kube-agents/
 github:
   fullName: gke-labs/kube-agents
   url: https://github.com/gke-labs/kube-agents

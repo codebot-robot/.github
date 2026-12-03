@@ -13,6 +13,8 @@
 # limitations under the License.
 
 name: gke-labs-infra
+category: Tooling & Infrastructure
+description: Supporting infrastructure for GKE Labs, including ap (autoproject) build/test/deploy automation, shared CI workflows, and compliance enforcement.
 github:
   fullName: gke-labs/gke-labs-infra
   url: https://github.com/gke-labs/gke-labs-infra

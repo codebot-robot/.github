@@ -13,6 +13,8 @@
 # limitations under the License.
 
 name: kube-etl
+category: Networking, Observability & Storage
+description: ETL toolkit for Kubernetes objects (including KRMSyncer) to extract via watch, polling, or audit logs, redact sensitive data, and load to storage or other clusters.
 github:
   fullName: gke-labs/kube-etl
   url: https://github.com/gke-labs/kube-etl

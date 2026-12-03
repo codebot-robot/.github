@@ -13,6 +13,8 @@
 # limitations under the License.
 
 name: auto-optimizer
+category: AI Agents & Operations
+description: Autonomous agentic loops that hill-climb on sandboxed .goals/ scenarios in Kubernetes and open pull requests making measurable progress.
 github:
   fullName: gke-labs/auto-optimizer
   url: https://github.com/gke-labs/auto-optimizer

@@ -13,6 +13,10 @@
 # limitations under the License.
 
 name: in-cluster-storage
+title: ObjectFS (In-Cluster Storage)
+category: Networking, Observability & Storage
+description: Container-native distributed POSIX filesystem and CSI driver for Kubernetes bridging cloud object storage (GCS, S3) with low-latency local mounts.
+homepage: https://gke-labs.github.io/in-cluster-storage/
 github:
   fullName: gke-labs/in-cluster-storage
   url: https://github.com/gke-labs/in-cluster-storage

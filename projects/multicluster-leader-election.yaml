@@ -13,6 +13,9 @@
 # limitations under the License.
 
 name: multicluster-leader-election
+title: Multi-Cluster Leader Election
+category: Scheduling, Scaling & Workloads
+description: Decentralized, Kubernetes-native leader election across multiple clusters via MultiClusterLease CRDs and a client-go resourcelock library.
 github:
   fullName: gke-labs/multicluster-leader-election
   url: https://github.com/gke-labs/multicluster-leader-election

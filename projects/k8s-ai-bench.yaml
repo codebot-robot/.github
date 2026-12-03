@@ -13,6 +13,10 @@
 # limitations under the License.
 
 name: k8s-ai-bench
+category: Benchmarks & Evaluation
+description: Benchmark evaluating LLMs and AI agents on real-world Kubernetes operations — deployments, debugging, and scaling — with Pass@k reliability metrics.
+homepage: https://gke-labs.github.io/k8s-ai-bench/
+homepageLabel: Leaderboard
 github:
   fullName: gke-labs/k8s-ai-bench
   url: https://github.com/gke-labs/k8s-ai-bench

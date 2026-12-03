@@ -13,6 +13,8 @@
 # limitations under the License.
 
 name: tpu-operator
+category: Scheduling, Scaling & Workloads
+description: Kubernetes operator (TPUNodeGroup) automating the lifecycle of multi-host Cloud TPU slices in self-managed clusters on Google Compute Engine.
 github:
   fullName: gke-labs/tpu-operator
   url: https://github.com/gke-labs/tpu-operator

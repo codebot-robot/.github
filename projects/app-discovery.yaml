@@ -13,6 +13,8 @@
 # limitations under the License.
 
 name: app-discovery
+category: Tooling & Infrastructure
+description: Experimental tools for discovering, inventorying, and validating applications and AI/ML workload readiness on GKE clusters.
 github:
   fullName: gke-labs/app-discovery
   url: https://github.com/gke-labs/app-discovery

@@ -13,6 +13,9 @@
 # limitations under the License.
 
 name: dravip
+title: DRA VIP
+category: Networking, Observability & Storage
+description: Dynamic Resource Allocation (DRA) driver managing Floating IPs (VIPs) for persistent pod network identity across zero-downtime live migrations.
 github:
   fullName: gke-labs/dravip
   url: https://github.com/gke-labs/dravip

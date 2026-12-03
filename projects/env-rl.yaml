@@ -13,6 +13,9 @@
 # limitations under the License.
 
 name: env-rl
+title: sandboxenv-rl
+category: Sandboxes & Dev Environments
+description: Remote, stateful gVisor sandboxed execution environments with checkpoint/restore snapshots and warm fleets for RL trainers, eval harnesses, and agents.
 github:
   fullName: gke-labs/env-rl
   url: https://github.com/gke-labs/env-rl

@@ -13,6 +13,9 @@
 # limitations under the License.
 
 name: sweperf
+title: SWE-perf
+category: Benchmarks & Evaluation
+description: Standalone Docker container suite emulating autonomous coding agents via log-normal trajectory replay to benchmark infrastructure without an LLM in the loop.
 github:
   fullName: gke-labs/sweperf
   url: https://github.com/gke-labs/sweperf

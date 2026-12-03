@@ -13,6 +13,8 @@
 # limitations under the License.
 
 name: dra-drivers
+category: Networking, Observability & Storage
+description: Exploring the expansion of Kubernetes Dynamic Resource Allocation (DRA) to additional and non-traditional resource types.
 github:
   fullName: gke-labs/dra-drivers
   url: https://github.com/gke-labs/dra-drivers

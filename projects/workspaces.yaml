@@ -13,6 +13,8 @@
 # limitations under the License.
 
 name: workspaces
+category: Sandboxes & Dev Environments
+description: Kubernetes-native interactive dev environments (JupyterLab and VS Code) with IAP/RBAC isolation and seamless scaling to distributed GPU and TPU clusters.
 github:
   fullName: gke-labs/workspaces
   url: https://github.com/gke-labs/workspaces

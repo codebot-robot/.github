@@ -13,6 +13,9 @@
 # limitations under the License.
 
 name: pod-migration
+title: Pod Migration Controller
+category: Scheduling, Scaling & Workloads
+description: Live-migrates running gVisor pods across nodes during drains and VPA evictions using GKE Pod Snapshots while preserving runtime state.
 github:
   fullName: gke-labs/pod-migration
   url: https://github.com/gke-labs/pod-migration

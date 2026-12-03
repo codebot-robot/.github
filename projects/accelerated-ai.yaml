@@ -13,6 +13,8 @@
 # limitations under the License.
 
 name: accelerated-ai
+category: AI Agents & Operations
+description: Production-grade recipes for serving AI/ML workloads on GKE GPUs and Cloud TPUs, including vLLM, JetStream, LoRA multi-model serving, and blue-green rollouts.
 github:
   fullName: gke-labs/accelerated-ai
   url: https://github.com/gke-labs/accelerated-ai

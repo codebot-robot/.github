@@ -13,6 +13,9 @@
 # limitations under the License.
 
 name: service-portals
+title: Service Portals
+category: Sandboxes & Dev Environments
+description: Credential-swapping, layer-7 intercepting proxy for sandboxes that keeps real API keys and tokens out of untrusted workloads.
 github:
   fullName: gke-labs/service-portals
   url: https://github.com/gke-labs/service-portals

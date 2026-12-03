@@ -13,6 +13,9 @@
 # limitations under the License.
 
 name: extensible-workload-autoscaler
+title: Extensible Workload Autoscaler (xAS)
+category: Scheduling, Scaling & Workloads
+description: Prototype extensible, multi-dimensional Kubernetes Pod autoscaler exploring pluggable metric providers and combined horizontal and vertical scaling.
 github:
   fullName: gke-labs/extensible-workload-autoscaler
   url: https://github.com/gke-labs/extensible-workload-autoscaler

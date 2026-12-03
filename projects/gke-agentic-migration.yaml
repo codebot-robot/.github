@@ -13,6 +13,9 @@
 # limitations under the License.
 
 name: gke-agentic-migration
+title: GKE Agentic Migration
+category: AI Agents & Operations
+description: Client-side, spec-driven MCP migration framework that translates Amazon EKS estates into hardened GKE landing zones and workloads with human-in-the-loop controls.
 github:
   fullName: gke-labs/gke-agentic-migration
   url: https://github.com/gke-labs/gke-agentic-migration

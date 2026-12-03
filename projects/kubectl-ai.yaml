@@ -13,6 +13,8 @@
 # limitations under the License.
 
 name: kubectl-ai
+category: AI Agents & Operations
+description: AI-powered Kubernetes assistant translating user intent into precise Kubernetes operations, with CLI, MCP client, and MCP server modes.
 github:
   fullName: gke-labs/kubectl-ai
   url: https://github.com/gke-labs/kubectl-ai

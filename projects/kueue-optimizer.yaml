@@ -13,6 +13,8 @@
 # limitations under the License.
 
 name: kueue-optimizer
+category: Scheduling, Scaling & Workloads
+description: Agentic evolutionary optimization and deterministic KWOK replay evaluation chambers for Kueue, JobSet, and Workload-Aware Scheduling.
 github:
   fullName: gke-labs/kueue-optimizer
   url: https://github.com/gke-labs/kueue-optimizer

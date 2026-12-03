@@ -13,6 +13,9 @@
 # limitations under the License.
 
 name: buffers-simulator
+title: GKE Capacity Buffers Simulator
+category: Scheduling, Scaling & Workloads
+description: Interactive simulator and optimizer for tiered active and standby capacity buffers, balancing pod startup latency targets against infrastructure cost.
 github:
   fullName: gke-labs/buffers-simulator
   url: https://github.com/gke-labs/buffers-simulator

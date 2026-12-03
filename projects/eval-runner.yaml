@@ -13,6 +13,8 @@
 # limitations under the License.
 
 name: eval-runner
+category: Benchmarks & Evaluation
+description: 'Kubernetes-native CI for agent evals: discovers .evals/list, executes paired samples in isolated sandboxes, and computes statistical improvement or regression verdicts.'
 github:
   fullName: gke-labs/eval-runner
   url: https://github.com/gke-labs/eval-runner

@@ -13,6 +13,8 @@
 # limitations under the License.
 
 name: clix
+category: Tooling & Infrastructure
+description: Container-based CLI distribution and selective sandboxing across docker, apple-container, chroot, and proot with explicit mount, env, and network isolation.
 github:
   fullName: gke-labs/clix
   url: https://github.com/gke-labs/clix

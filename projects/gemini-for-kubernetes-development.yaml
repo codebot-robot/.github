@@ -13,6 +13,9 @@
 # limitations under the License.
 
 name: gemini-for-kubernetes-development
+title: Gemini for Kubernetes Development
+category: AI Agents & Operations
+description: Coding agents for real GitHub work run in isolated Kubernetes sandboxes, spanning the factory CLI, unattended Overseer controller, and human-in-the-loop repo-agent UI.
 github:
   fullName: gke-labs/gemini-for-kubernetes-development
   url: https://github.com/gke-labs/gemini-for-kubernetes-development

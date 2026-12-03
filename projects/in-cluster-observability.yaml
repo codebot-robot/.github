@@ -13,6 +13,10 @@
 # limitations under the License.
 
 name: in-cluster-observability
+title: Ollie (In-Cluster Observability)
+category: Networking, Observability & Storage
+description: Transparent eBPF-based L4/L7 network observability for Kubernetes with K8s identity attached, in-cluster PromQL, and HPA autoscaling on captured traffic.
+homepage: https://gke-labs.github.io/in-cluster-observability/
 github:
   fullName: gke-labs/in-cluster-observability
   url: https://github.com/gke-labs/in-cluster-observability

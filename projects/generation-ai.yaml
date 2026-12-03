@@ -13,6 +13,8 @@
 # limitations under the License.
 
 name: generation-ai
+category: AI Agents & Operations
+description: End-to-end solutions applying AI to real-world tasks, including ongoing fine-tuning, reinforcement learning, model serving, and evaluation.
 github:
   fullName: gke-labs/generation-ai
   url: https://github.com/gke-labs/generation-ai
