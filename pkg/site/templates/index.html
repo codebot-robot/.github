@@ -1,0 +1,125 @@
+{{define "content"}}
+<section class="hero">
+  <h1>GKE Labs</h1>
+  <p class="tagline">
+    Open-source experiments, controllers, AI agents, and benchmarks exploring the future of
+    Kubernetes and Google Kubernetes Engine (GKE).
+  </p>
+  <div class="hero-actions">
+    <a class="button button-primary" href="#projects">Browse projects →</a>
+    <a class="button button-secondary" href="{{url "contributing/"}}">Contributing →</a>
+    <a class="button button-outline" href="https://github.com/gke-labs">GitHub ↗</a>
+  </div>
+</section>
+
+<p class="intro-copy">
+  <strong>GKE Labs</strong> is an open-source GitHub organization for experimental projects,
+  reference implementations, and tooling across the Kubernetes and GKE ecosystem. All repositories
+  are Apache 2.0 licensed and experimental; see
+  <a href="{{url "contributing/"}}">Contributing</a> to get involved.
+</p>
+
+<section class="project-catalog" id="projects" aria-label="Project catalog">
+  <div class="catalog-toolbar">
+    <label class="catalog-search-label" for="project-filter">
+      <span class="sr-only">Filter projects</span>
+      <input
+        id="project-filter"
+        type="search"
+        placeholder="Filter {{.TotalProjects}} projects by name, topic, or keyword…"
+        autocomplete="off"
+      >
+    </label>
+    <p class="catalog-count" aria-live="polite" data-total="{{.TotalProjects}}" data-categories="{{len .Categories}}">
+      Showing {{.TotalProjects}} {{if eq .TotalProjects 1}}project{{else}}projects{{end}} across {{len .Categories}} {{if eq (len .Categories) 1}}category{{else}}categories{{end}}
+    </p>
+  </div>
+
+  {{if gt (len .Categories) 1}}
+  <nav class="category-pills" aria-label="Project categories">
+    {{range .Categories}}
+    <a class="category-pill" data-category-pill="{{.ID}}" href="#{{.ID}}">{{.Title}} <span class="pill-count">{{len .Projects}}</span></a>
+    {{end}}
+  </nav>
+  {{end}}
+
+  <p class="catalog-empty"{{if gt .TotalProjects 0}} hidden{{end}}>
+    {{if eq .TotalProjects 0}}No active public projects are listed yet.{{else}}No projects match your filter.{{end}}
+  </p>
+
+  {{range .Categories}}
+  <section class="catalog-section" data-category="{{.ID}}">
+    <div class="catalog-section-header">
+      <h2 id="{{.ID}}"><a class="section-anchor" href="#{{.ID}}">{{.Title}}</a></h2>
+      <span class="category-badge">{{len .Projects}}</span>
+    </div>
+    {{if .Summary}}<p class="catalog-section-summary">{{.Summary}}</p>{{end}}
+    <div class="project-grid">
+      {{range .Projects}}
+      <article class="project-card" data-search="{{.SearchText}}">
+        <div class="project-card-top">
+          <h3 class="project-title"><a href="{{.RepoURL}}">{{.Title}}</a></h3>
+          <code class="project-repo">{{.Slug}}</code>
+        </div>
+        {{if .Description}}<p class="project-description">{{.Description}}</p>{{end}}
+        <div class="project-links">
+          <a class="project-link" href="{{.RepoURL}}">GitHub →</a>
+          {{if .Homepage}}<a class="project-link project-link-docs" href="{{.Homepage}}">{{.HomepageLabel}} ↗</a>{{end}}
+        </div>
+      </article>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
+</section>
+
+<script>
+(() => {
+  const input = document.getElementById('project-filter');
+  const countEl = document.querySelector('.catalog-count');
+  const emptyEl = document.querySelector('.catalog-empty');
+  if (!input || !countEl || !emptyEl) return;
+
+  const sections = Array.from(document.querySelectorAll('.catalog-section'));
+  const total = Number(countEl.getAttribute('data-total') || '0');
+  const plural = (n, one, many) => (n === 1 ? one : many);
+
+  const applyFilter = () => {
+    const q = input.value.trim().toLowerCase();
+    let visibleProjects = 0;
+    let visibleSections = 0;
+
+    for (const section of sections) {
+      const cards = Array.from(section.querySelectorAll('.project-card'));
+      let sectionVisible = 0;
+      for (const card of cards) {
+        const haystack = card.getAttribute('data-search') || '';
+        const match = !q || haystack.includes(q);
+        card.hidden = !match;
+        if (match) sectionVisible += 1;
+      }
+      section.hidden = sectionVisible === 0;
+      const badge = section.querySelector('.category-badge');
+      if (badge) badge.textContent = String(sectionVisible);
+      const pill = document.querySelector(`[data-category-pill="${section.getAttribute('data-category')}"]`);
+      if (pill) {
+        pill.hidden = sectionVisible === 0;
+        const pc = pill.querySelector('.pill-count');
+        if (pc) pc.textContent = String(sectionVisible);
+      }
+      if (sectionVisible > 0) visibleSections += 1;
+      visibleProjects += sectionVisible;
+    }
+
+    emptyEl.hidden = visibleProjects > 0;
+    if (!q) {
+      countEl.textContent = `Showing ${total} ${plural(total, 'project', 'projects')} across ${sections.length} ${plural(sections.length, 'category', 'categories')}`;
+    } else {
+      countEl.textContent = `Showing ${visibleProjects} of ${total} ${plural(visibleProjects, 'project', 'projects')} across ${visibleSections} ${plural(visibleSections, 'category', 'categories')}`;
+    }
+  };
+
+  input.addEventListener('input', applyFilter);
+})();
+</script>
+{{end}}
