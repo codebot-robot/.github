@@ -168,7 +168,8 @@ func TestGenerateAndCategoryGrouping(t *testing.T) {
 		`gke-labs/kube-agents`,
 		`Autonomous Kubernetes fleet agents.`,
 		`https://gke-labs.github.io/kube-agents/`,
-		`Docs ↗`,
+		`Website ↗`,
+		`Code ↗`,
 		`Custom category repo &lt;test&gt;.`,
 		`gke-labs/newly-synced`,
 		`Other Projects`,
@@ -184,8 +185,11 @@ func TestGenerateAndCategoryGrouping(t *testing.T) {
 	if strings.Contains(indexHTML, "javascript:alert") {
 		t.Errorf("index.html must not emit unsafe javascript: homepage URL")
 	}
-	if strings.Count(indexHTML, "project-link-docs") != 2 {
-		t.Errorf("got %d docs/leaderboard links, want 2 (k8s-ai-bench and kube-agents only)", strings.Count(indexHTML, "project-link-docs"))
+	if strings.Count(indexHTML, "project-link-website") != 2 {
+		t.Errorf("got %d website links, want 2 (k8s-ai-bench and kube-agents only)", strings.Count(indexHTML, "project-link-website"))
+	}
+	if strings.Count(indexHTML, "project-link-code") != 4 {
+		t.Errorf("got %d code links, want 4 (one per active project)", strings.Count(indexHTML, "project-link-code"))
 	}
 
 	// Verify contributing page content grounded in docs/contributing.md.
@@ -209,6 +213,140 @@ func TestGenerateAndCategoryGrouping(t *testing.T) {
 	}
 
 	verifyInternalLinks(t, outDir, DefaultBaseURL)
+}
+
+func TestProjectCardLinks(t *testing.T) {
+	projectsDir := t.TempDir()
+	writeFixtures(t, projectsDir, map[string]string{
+		"pages-only.yaml": `name: pages-only
+category: AI Agents & Operations
+github:
+  fullName: gke-labs/pages-only
+  url: https://github.com/gke-labs/pages-only
+  pagesURL: https://gke-labs.github.io/pages-only/
+  archived: false
+`,
+		"curated-override.yaml": `name: curated-override
+category: Benchmarks & Evaluation
+homepage: https://bench.example.com/
+homepageLabel: Leaderboard
+github:
+  fullName: gke-labs/curated-override
+  url: https://github.com/gke-labs/curated-override
+  homepage: https://github-homepage.example.com/
+  pagesURL: https://gke-labs.github.io/curated-override/
+  archived: false
+`,
+		"github-homepage-wins.yaml": `name: github-homepage-wins
+category: AI Agents & Operations
+github:
+  fullName: gke-labs/github-homepage-wins
+  url: https://github.com/gke-labs/github-homepage-wins
+  homepage: https://docs.example.com/
+  pagesURL: https://gke-labs.github.io/github-homepage-wins/
+  archived: false
+`,
+		"duplicate-homepage-falls-back-to-pages.yaml": `name: duplicate-homepage-falls-back-to-pages
+category: AI Agents & Operations
+github:
+  fullName: gke-labs/duplicate-homepage-falls-back-to-pages
+  url: https://github.com/gke-labs/duplicate-homepage-falls-back-to-pages
+  homepage: https://github.com/gke-labs/duplicate-homepage-falls-back-to-pages/
+  pagesURL: https://gke-labs.github.io/duplicate-homepage-falls-back-to-pages/
+  archived: false
+`,
+		"code-only.yaml": `name: code-only
+category: Tooling & Infrastructure
+github:
+  fullName: gke-labs/code-only
+  url: https://github.com/gke-labs/code-only
+  archived: false
+`,
+	})
+
+	outDir := filepath.Join(t.TempDir(), "dist")
+	if err := Generate(Options{ProjectsDir: projectsDir, OutDir: outDir, BaseURL: DefaultBaseURL}); err != nil {
+		t.Fatalf("Generate() failed: %v", err)
+	}
+
+	indexHTML := mustReadFile(t, filepath.Join(outDir, "index.html"))
+	cards := extractProjectCards(t, indexHTML)
+
+	tests := []struct {
+		slug            string
+		wantCodeHref    string
+		wantWebsiteHTML string
+		forbidSubstr    []string
+	}{
+		{
+			slug:            "gke-labs/pages-only",
+			wantCodeHref:    `https://github.com/gke-labs/pages-only`,
+			wantWebsiteHTML: `<a class="project-link project-link-website" href="https://gke-labs.github.io/pages-only/">Website ↗</a>`,
+		},
+		{
+			slug:            "gke-labs/curated-override",
+			wantCodeHref:    `https://github.com/gke-labs/curated-override`,
+			wantWebsiteHTML: `<a class="project-link project-link-website" href="https://bench.example.com/">Leaderboard ↗</a>`,
+			forbidSubstr:    []string{`https://github-homepage.example.com/`, `https://gke-labs.github.io/curated-override/`, `Website ↗`},
+		},
+		{
+			slug:            "gke-labs/github-homepage-wins",
+			wantCodeHref:    `https://github.com/gke-labs/github-homepage-wins`,
+			wantWebsiteHTML: `<a class="project-link project-link-website" href="https://docs.example.com/">Website ↗</a>`,
+			forbidSubstr:    []string{`https://gke-labs.github.io/github-homepage-wins/`},
+		},
+		{
+			slug:            "gke-labs/duplicate-homepage-falls-back-to-pages",
+			wantCodeHref:    `https://github.com/gke-labs/duplicate-homepage-falls-back-to-pages`,
+			wantWebsiteHTML: `<a class="project-link project-link-website" href="https://gke-labs.github.io/duplicate-homepage-falls-back-to-pages/">Website ↗</a>`,
+		},
+		{
+			slug:         "gke-labs/code-only",
+			wantCodeHref: `https://github.com/gke-labs/code-only`,
+			forbidSubstr: []string{`project-link-website`, `Website ↗`},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.slug, func(t *testing.T) {
+			card, ok := cards[tc.slug]
+			if !ok {
+				t.Fatalf("missing rendered project card for %s", tc.slug)
+			}
+			wantCodeHTML := `<a class="project-link project-link-code" href="` + tc.wantCodeHref + `">Code ↗</a>`
+			if !strings.Contains(card, wantCodeHTML) {
+				t.Errorf("card %s missing code link %q\ncard:\n%s", tc.slug, wantCodeHTML, card)
+			}
+			if tc.wantWebsiteHTML != "" && !strings.Contains(card, tc.wantWebsiteHTML) {
+				t.Errorf("card %s missing website link %q\ncard:\n%s", tc.slug, tc.wantWebsiteHTML, card)
+			}
+			for _, bad := range tc.forbidSubstr {
+				if strings.Contains(card, bad) {
+					t.Errorf("card %s unexpectedly contains %q\ncard:\n%s", tc.slug, bad, card)
+				}
+			}
+		})
+	}
+
+	verifyInternalLinks(t, outDir, DefaultBaseURL)
+}
+
+var (
+	projectCardRe = regexp.MustCompile(`(?s)<article class="project-card".*?</article>`)
+	projectSlugRe = regexp.MustCompile(`<code class="project-repo">([^<]+)</code>`)
+)
+
+func extractProjectCards(t *testing.T, html string) map[string]string {
+	t.Helper()
+	cards := make(map[string]string)
+	for _, card := range projectCardRe.FindAllString(html, -1) {
+		m := projectSlugRe.FindStringSubmatch(card)
+		if len(m) != 2 {
+			t.Fatalf("project card missing slug:\n%s", card)
+		}
+		cards[m[1]] = card
+	}
+	return cards
 }
 
 func TestGenerateBaseURLVariants(t *testing.T) {

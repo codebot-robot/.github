@@ -63,8 +63,8 @@
         </div>
         {{if .Description}}<p class="project-description">{{.Description}}</p>{{end}}
         <div class="project-links">
-          <a class="project-link" href="{{.RepoURL}}">GitHub →</a>
-          {{if .Homepage}}<a class="project-link project-link-docs" href="{{.Homepage}}">{{.HomepageLabel}} ↗</a>{{end}}
+          {{if .Homepage}}<a class="project-link project-link-website" href="{{.Homepage}}">{{.HomepageLabel}} ↗</a>{{end}}
+          <a class="project-link project-link-code" href="{{.RepoURL}}">Code ↗</a>
         </div>
       </article>
       {{end}}

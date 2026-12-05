@@ -197,13 +197,10 @@ func toCard(p projects.Project, category string) ProjectCard {
 	slug := firstNonEmpty(p.GitHub.FullName, projects.DefaultOrg+"/"+p.Name)
 	repoURL := firstNonEmpty(safeHTTPURL(p.GitHub.URL), "https://github.com/"+slug)
 	desc := firstNonEmpty(p.Description, p.GitHub.Description)
-	homepage := firstNonEmpty(safeHTTPURL(p.Homepage), safeHTTPURL(p.GitHub.Homepage))
-	if strings.TrimRight(homepage, "/") == strings.TrimRight(repoURL, "/") {
-		homepage = ""
-	}
-	label := strings.TrimSpace(p.HomepageLabel)
-	if homepage != "" && label == "" {
-		label = "Docs"
+	homepage := resolveWebsiteURL(repoURL, p.Homepage, p.GitHub.Homepage, p.GitHub.PagesURL)
+	label := ""
+	if homepage != "" {
+		label = firstNonEmpty(p.HomepageLabel, "Website")
 	}
 	searchParts := append([]string{p.Name, title, slug, desc, category, p.GitHub.Language}, p.GitHub.Topics...)
 	return ProjectCard{
@@ -259,6 +256,16 @@ func safeHTTPURL(raw string) string {
 	s := strings.TrimSpace(raw)
 	if u, err := url.Parse(s); err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != "" {
 		return s
+	}
+	return ""
+}
+
+func resolveWebsiteURL(repoURL string, candidates ...string) string {
+	trimmedRepo := strings.TrimRight(repoURL, "/")
+	for _, raw := range candidates {
+		if u := safeHTTPURL(raw); u != "" && !strings.EqualFold(strings.TrimRight(u, "/"), trimmedRepo) {
+			return u
+		}
 	}
 	return ""
 }
