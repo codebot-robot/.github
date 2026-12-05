@@ -21,5 +21,6 @@ github:
   url: https://github.com/gke-labs/kube-agents
   description: An autonomous agentic harness for Kubernetes. Proactive fleet audits, declarative GitOps remediation, and ChatOps in one place.
   homepage: https://gke-labs.github.io/kube-agents/
+  pagesURL: https://gke-labs.github.io/kube-agents/
   language: Python
   archived: false

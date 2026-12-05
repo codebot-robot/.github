@@ -20,5 +20,6 @@ homepage: https://gke-labs.github.io/in-cluster-storage/
 github:
   fullName: gke-labs/in-cluster-storage
   url: https://github.com/gke-labs/in-cluster-storage
+  pagesURL: https://gke-labs.github.io/in-cluster-storage/
   language: Go
   archived: false

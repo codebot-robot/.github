@@ -59,6 +59,7 @@ type GitHubMetadata struct {
 	URL         string   `yaml:"url"`
 	Description string   `yaml:"description,omitempty"`
 	Homepage    string   `yaml:"homepage,omitempty"`
+	PagesURL    string   `yaml:"pagesURL,omitempty"`
 	Language    string   `yaml:"language,omitempty"`
 	Topics      []string `yaml:"topics,omitempty"`
 	Archived    bool     `yaml:"archived"`
@@ -79,6 +80,7 @@ type githubRepo struct {
 	HTMLURL     string   `json:"html_url"`
 	Description string   `json:"description"`
 	Homepage    string   `json:"homepage"`
+	HasPages    bool     `json:"has_pages"`
 	Language    string   `json:"language"`
 	Topics      []string `json:"topics"`
 	Archived    bool     `json:"archived"`
@@ -126,7 +128,7 @@ func Sync(ctx context.Context, opts SyncOptions) error {
 
 	slices.SortFunc(repos, func(a, b githubRepo) int { return strings.Compare(a.Name, b.Name) })
 	for _, repo := range repos {
-		if err := syncRepoFile(opts.OutDir, repo); err != nil {
+		if err := syncRepoFile(opts.OutDir, opts.Org, repo); err != nil {
 			return err
 		}
 	}
@@ -209,7 +211,7 @@ func parseNextLink(header string) string {
 	return ""
 }
 
-func syncRepoFile(outDir string, repo githubRepo) error {
+func syncRepoFile(outDir, org string, repo githubRepo) error {
 	if repo.Name == "" || repo.Name == "." || repo.Name == ".." || strings.ContainsAny(repo.Name, `/\`) {
 		return fmt.Errorf("invalid repository name %q", repo.Name)
 	}
@@ -238,6 +240,7 @@ func syncRepoFile(outDir string, repo githubRepo) error {
 		URL:         repo.HTMLURL,
 		Description: repo.Description,
 		Homepage:    repo.Homepage,
+		PagesURL:    githubPagesURL(org, repo),
 		Language:    repo.Language,
 		Topics:      topics,
 		Archived:    repo.Archived,
@@ -261,6 +264,21 @@ func syncRepoFile(outDir string, repo githubRepo) error {
 		return fmt.Errorf("writing %s: %w", path, err)
 	}
 	return nil
+}
+
+func githubPagesURL(org string, repo githubRepo) string {
+	if !repo.HasPages {
+		return ""
+	}
+	owner := org
+	if o, _, ok := strings.Cut(repo.FullName, "/"); ok && o != "" {
+		owner = o
+	}
+	host := strings.ToLower(owner) + ".github.io"
+	if strings.EqualFold(repo.Name, host) {
+		return "https://" + host + "/"
+	}
+	return fmt.Sprintf("https://%s/%s/", host, url.PathEscape(repo.Name))
 }
 
 func leadingCommentHeader(data []byte) []byte {

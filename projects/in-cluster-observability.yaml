@@ -22,6 +22,7 @@ github:
   url: https://github.com/gke-labs/in-cluster-observability
   description: Transparent eBPF-based network observability for Kubernetes workloads. Zero-instrumentation L4 + L7 metrics   with K8s identity attached, scrapable on a single Prometheus URL per node. Built on OpenTelemetry eBPF   Instrumentation.
   homepage: https://gke-labs.github.io/in-cluster-observability/
+  pagesURL: https://gke-labs.github.io/in-cluster-observability/
   language: Go
   topics:
     - ebpf

@@ -291,6 +291,146 @@ func TestSyncPreservesCuratedFieldsHeadersAndIdempotency(t *testing.T) {
 	}
 }
 
+func TestSyncGitHubPages(t *testing.T) {
+	outDir := t.TempDir()
+	genAIPath := filepath.Join(outDir, "generation-ai.yaml")
+	initialContent := strings.Join([]string{
+		"# Copyright 2026 Google LLC",
+		"#",
+		"# Licensed under the Apache License, Version 2.0",
+		"",
+		"name: generation-ai",
+		"title: Generation AI",
+		"category: AI Agents & Operations",
+		"description: Curated description.",
+		"homepage: https://example.com/generation-ai",
+		"homepageLabel: Docs",
+		"github:",
+		"  fullName: gke-labs/generation-ai",
+		"  url: https://github.com/gke-labs/generation-ai",
+		"  language: Go",
+		"  archived: false",
+		"",
+	}, "\n")
+	if err := os.WriteFile(genAIPath, []byte(initialContent), 0o644); err != nil {
+		t.Fatalf("writing fixture: %v", err)
+	}
+
+	genAIHasPages := true
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		repos := []githubRepo{
+			{
+				Name:       "generation-ai",
+				FullName:   "gke-labs/generation-ai",
+				HTMLURL:    "https://github.com/gke-labs/generation-ai",
+				HasPages:   genAIHasPages,
+				Language:   "Go",
+				Visibility: "public",
+			},
+			{
+				Name:       "kubectl-ai",
+				FullName:   "gke-labs/kubectl-ai",
+				HTMLURL:    "https://github.com/gke-labs/kubectl-ai",
+				HasPages:   false,
+				Language:   "Go",
+				Visibility: "public",
+			},
+			{
+				Name:       "gke-labs.github.io",
+				FullName:   "gke-labs/gke-labs.github.io",
+				HTMLURL:    "https://github.com/gke-labs/gke-labs.github.io",
+				HasPages:   true,
+				Visibility: "public",
+			},
+		}
+		if err := json.NewEncoder(w).Encode(repos); err != nil {
+			t.Errorf("encoding response: %v", err)
+		}
+	}))
+	t.Cleanup(srv.Close)
+
+	opts := SyncOptions{
+		Org:        "gke-labs",
+		OutDir:     outDir,
+		APIBaseURL: srv.URL,
+		HTTPClient: srv.Client(),
+	}
+	if err := Sync(t.Context(), opts); err != nil {
+		t.Fatalf("first Sync() failed: %v", err)
+	}
+
+	gotWithPages, err := os.ReadFile(genAIPath)
+	if err != nil {
+		t.Fatalf("ReadFile(generation-ai.yaml): %v", err)
+	}
+	wantWithPages := strings.Join([]string{
+		"# Copyright 2026 Google LLC",
+		"#",
+		"# Licensed under the Apache License, Version 2.0",
+		"",
+		"name: generation-ai",
+		"title: Generation AI",
+		"category: AI Agents & Operations",
+		"description: Curated description.",
+		"homepage: https://example.com/generation-ai",
+		"homepageLabel: Docs",
+		"github:",
+		"  fullName: gke-labs/generation-ai",
+		"  url: https://github.com/gke-labs/generation-ai",
+		"  pagesURL: https://gke-labs.github.io/generation-ai/",
+		"  language: Go",
+		"  archived: false",
+		"",
+	}, "\n")
+	if string(gotWithPages) != wantWithPages {
+		t.Errorf("generation-ai.yaml mismatch:\ngot:\n%s\nwant:\n%s", string(gotWithPages), wantWithPages)
+	}
+
+	// Re-sync with identical data must be idempotent.
+	if err := Sync(t.Context(), opts); err != nil {
+		t.Fatalf("second Sync() failed: %v", err)
+	}
+	gotSecond, err := os.ReadFile(genAIPath)
+	if err != nil {
+		t.Fatalf("ReadFile after second sync: %v", err)
+	}
+	if string(gotSecond) != wantWithPages {
+		t.Errorf("second sync was not idempotent:\ngot:\n%s\nwant:\n%s", string(gotSecond), wantWithPages)
+	}
+
+	// Repo with has_pages=false must omit pagesURL.
+	noPagesRaw, err := os.ReadFile(filepath.Join(outDir, "kubectl-ai.yaml"))
+	if err != nil {
+		t.Fatalf("ReadFile(kubectl-ai.yaml): %v", err)
+	}
+	if strings.Contains(string(noPagesRaw), "pagesURL") {
+		t.Errorf("kubectl-ai.yaml unexpectedly contained pagesURL:\n%s", string(noPagesRaw))
+	}
+
+	// Org root Pages repo resolves to https://<org>.github.io/.
+	orgRoot, err := LoadFile(filepath.Join(outDir, "gke-labs.github.io.yaml"))
+	if err != nil {
+		t.Fatalf("LoadFile(gke-labs.github.io.yaml): %v", err)
+	}
+	if orgRoot.GitHub.PagesURL != "https://gke-labs.github.io/" {
+		t.Errorf("org root pagesURL = %q, want %q", orgRoot.GitHub.PagesURL, "https://gke-labs.github.io/")
+	}
+
+	// Disabling GitHub Pages removes pagesURL while preserving curated fields and header.
+	genAIHasPages = false
+	if err := Sync(t.Context(), opts); err != nil {
+		t.Fatalf("Sync() after disabling Pages failed: %v", err)
+	}
+	gotWithoutPages, err := os.ReadFile(genAIPath)
+	if err != nil {
+		t.Fatalf("ReadFile after disabling Pages: %v", err)
+	}
+	if string(gotWithoutPages) != initialContent {
+		t.Errorf("generation-ai.yaml after disabling Pages mismatch:\ngot:\n%s\nwant:\n%s", string(gotWithoutPages), initialContent)
+	}
+}
+
 func TestSyncHandlesAPIError(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		http.Error(w, `{"message":"rate limit exceeded"}`, http.StatusForbidden)
