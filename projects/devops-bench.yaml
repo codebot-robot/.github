@@ -20,5 +20,6 @@ homepageLabel: Leaderboard
 github:
   fullName: gke-labs/devops-bench
   url: https://github.com/gke-labs/devops-bench
+  pagesURL: https://gke-labs.github.io/devops-bench/
   language: Python
   archived: false

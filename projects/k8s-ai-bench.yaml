@@ -21,5 +21,6 @@ github:
   fullName: gke-labs/k8s-ai-bench
   url: https://github.com/gke-labs/k8s-ai-bench
   description: A benchmark to evaluate LLMs on Kubernetes tasks
+  pagesURL: https://gke-labs.github.io/k8s-ai-bench/
   language: Go
   archived: false
