@@ -4,12 +4,12 @@
 reference implementations, controllers, AI agents, and benchmarks exploring the
 future of Kubernetes and Google Kubernetes Engine (GKE).
 
-> **Browse the full project catalog:** [gke-labs.github.io/.github](https://gke-labs.github.io/.github/) · [All repositories](https://github.com/orgs/gke-labs/repositories)
+> **Browse the full project catalog:** [gke-labs.com](https://gke-labs.com/) · [All repositories](https://github.com/orgs/gke-labs/repositories)
 
 ## Focus Areas & Highlights
 
 Below is a sampling of active public projects across our core focus areas. See
-the [GKE Labs catalog](https://gke-labs.github.io/.github/) for the complete,
+the [GKE Labs catalog](https://gke-labs.com/) for the complete,
 up-to-date directory.
 
 ### AI Agents & Operations
