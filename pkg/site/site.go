@@ -96,6 +96,10 @@ func Generate(opts Options) error {
 			Title: "GKE Labs", Description: "Open-source experiments, controllers, AI agents, and benchmarks exploring the future of Kubernetes and GKE.",
 			ActiveNav: "projects", BaseURL: baseURL, TotalProjects: total, Categories: categories,
 		}},
+		{"templates/landscape.html", filepath.Join("landscape", "index.html"), pageData{
+			Title: "Landscape · GKE Labs", Description: "Single-screen overview of all active GKE Labs categories and open-source projects.",
+			ActiveNav: "landscape", BaseURL: baseURL, TotalProjects: total, Categories: categories,
+		}},
 		{"templates/contributing.html", filepath.Join("contributing", "index.html"), pageData{
 			Title: "Contributing · GKE Labs", Description: "How to contribute to GKE Labs projects, sign the Google CLA, and follow our community guidelines.",
 			ActiveNav: "contributing", BaseURL: baseURL,
