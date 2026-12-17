@@ -111,6 +111,7 @@ func TestGenerateAndCategoryGrouping(t *testing.T) {
 
 	requiredFiles := []string{
 		"index.html",
+		filepath.Join("landscape", "index.html"),
 		filepath.Join("contributing", "index.html"),
 		"404.html",
 		"style.css",
@@ -127,32 +128,43 @@ func TestGenerateAndCategoryGrouping(t *testing.T) {
 	}
 
 	indexHTML := mustReadFile(t, filepath.Join(outDir, "index.html"))
+	landscapeHTML := mustReadFile(t, filepath.Join(outDir, "landscape", "index.html"))
 
-	// Archived repo must be skipped, along with its now-empty category.
-	if strings.Contains(indexHTML, "legacy-archived") {
-		t.Errorf("index.html should not contain archived repo legacy-archived")
-	}
-	if strings.Contains(indexHTML, "Tooling &amp; Infrastructure") {
-		t.Errorf("index.html should not render empty category Tooling & Infrastructure")
-	}
+	for _, page := range []struct {
+		name, html string
+	}{
+		{"index.html", indexHTML},
+		{"landscape/index.html", landscapeHTML},
+	} {
+		// Archived repo must be skipped, along with its now-empty category.
+		if strings.Contains(page.html, "legacy-archived") {
+			t.Errorf("%s should not contain archived repo legacy-archived", page.name)
+		}
+		if strings.Contains(page.html, "Tooling &amp; Infrastructure") {
+			t.Errorf("%s should not render empty category Tooling & Infrastructure", page.name)
+		}
 
-	// Verify category ordering: known categories first, then custom, then uncategorized fallback.
-	wantOrder := []string{
-		`id="ai-agents-and-operations"`,
-		`id="benchmarks-and-evaluation"`,
-		`id="experimental-storage"`,
-		`id="other-projects"`,
-	}
-	prevPos := -1
-	for _, marker := range wantOrder {
-		pos := strings.Index(indexHTML, marker)
-		if pos < 0 {
-			t.Fatalf("index.html missing expected category marker %s", marker)
+		// Verify category ordering: known categories first, then custom, then uncategorized fallback.
+		wantOrder := []string{
+			`id="ai-agents-and-operations"`,
+			`id="benchmarks-and-evaluation"`,
+			`id="experimental-storage"`,
+			`id="other-projects"`,
 		}
-		if pos <= prevPos {
-			t.Errorf("category marker %s appeared out of order (pos %d <= prev %d)", marker, pos, prevPos)
+		prevPos := -1
+		for _, marker := range wantOrder {
+			pos := strings.Index(page.html, marker)
+			if pos < 0 {
+				t.Fatalf("%s missing expected category marker %s", page.name, marker)
+			}
+			if pos <= prevPos {
+				t.Errorf("%s category marker %s appeared out of order (pos %d <= prev %d)", page.name, marker, pos, prevPos)
+			}
+			prevPos = pos
 		}
-		prevPos = pos
+		if strings.Contains(page.html, "javascript:alert") {
+			t.Errorf("%s must not emit unsafe javascript: homepage URL", page.name)
+		}
 	}
 
 	// Verify project cards, curated overrides, GitHub fallbacks, escaping, and safe URL filtering.
@@ -175,14 +187,43 @@ func TestGenerateAndCategoryGrouping(t *testing.T) {
 			t.Errorf("index.html missing expected substring %q", s)
 		}
 	}
-	if strings.Contains(indexHTML, "javascript:alert") {
-		t.Errorf("index.html must not emit unsafe javascript: homepage URL")
-	}
 	if strings.Count(indexHTML, "project-link-website") != 2 {
 		t.Errorf("got %d website links, want 2 (k8s-ai-bench and kube-agents only)", strings.Count(indexHTML, "project-link-website"))
 	}
 	if strings.Count(indexHTML, "project-link-code") != 4 {
 		t.Errorf("got %d code links, want 4 (one per active project)", strings.Count(indexHTML, "project-link-code"))
+	}
+
+	wantLandscapeSubstrings := []string{
+		`href="/.github/landscape/" aria-current="page">Landscape</a>`,
+		`Showing 4 projects across 4 categories`,
+		`data-title="K8s AI Bench"`,
+		`data-slug="gke-labs/k8s-ai-bench"`,
+		`data-homepage="https://gke-labs.github.io/k8s-ai-bench/"`,
+		`data-homepage-label="Leaderboard"`,
+		`data-repo="https://github.com/gke-labs/k8s-ai-bench"`,
+		`data-homepage="https://gke-labs.github.io/kube-agents/"`,
+		`data-homepage-label="Website"`,
+		`data-description="Custom category repo &lt;test&gt;."`,
+		`benchmarks`,
+		`gke-labs/newly-synced`,
+	}
+	for _, s := range wantLandscapeSubstrings {
+		if !strings.Contains(landscapeHTML, s) {
+			t.Errorf("landscape/index.html missing expected substring %q", s)
+		}
+	}
+	if got := strings.Count(landscapeHTML, `class="landscape-tile"`); got != 4 {
+		t.Errorf("landscape/index.html got %d project tiles, want 4", got)
+	}
+	if got := strings.Count(landscapeHTML, `data-homepage="`); got != 2 {
+		t.Errorf("landscape/index.html got %d tiles with safe homepage, want 2", got)
+	}
+	if got := strings.Count(landscapeHTML, `href="/.github/landscape/" aria-current="page">Landscape</a>`); got != 2 {
+		t.Errorf("landscape/index.html got %d active Landscape nav/footer links, want 2", got)
+	}
+	if strings.Contains(indexHTML, `href="/.github/landscape/" aria-current="page"`) {
+		t.Errorf("index.html should not mark Landscape link as aria-current")
 	}
 
 	verifyInternalLinks(t, outDir, DefaultBaseURL)
@@ -332,6 +373,7 @@ func TestGenerateBaseURLVariants(t *testing.T) {
 		wantPrefix     string
 		wantHomeHref   string
 		wantStyleHref  string
+		wantLandHref   string
 		wantContribRef string
 	}{
 		{
@@ -340,6 +382,7 @@ func TestGenerateBaseURLVariants(t *testing.T) {
 			wantPrefix:     "/.github",
 			wantHomeHref:   `href="/.github/"`,
 			wantStyleHref:  `href="/.github/style.css"`,
+			wantLandHref:   `href="/.github/landscape/"`,
 			wantContribRef: `href="/.github/contributing/"`,
 		},
 		{
@@ -348,6 +391,7 @@ func TestGenerateBaseURLVariants(t *testing.T) {
 			wantPrefix:     "/.github",
 			wantHomeHref:   `href="/.github/"`,
 			wantStyleHref:  `href="/.github/style.css"`,
+			wantLandHref:   `href="/.github/landscape/"`,
 			wantContribRef: `href="/.github/contributing/"`,
 		},
 		{
@@ -356,6 +400,7 @@ func TestGenerateBaseURLVariants(t *testing.T) {
 			wantPrefix:     "",
 			wantHomeHref:   `href="/"`,
 			wantStyleHref:  `href="/style.css"`,
+			wantLandHref:   `href="/landscape/"`,
 			wantContribRef: `href="/contributing/"`,
 		},
 		{
@@ -364,6 +409,7 @@ func TestGenerateBaseURLVariants(t *testing.T) {
 			wantPrefix:     "",
 			wantHomeHref:   `href="/"`,
 			wantStyleHref:  `href="/style.css"`,
+			wantLandHref:   `href="/landscape/"`,
 			wantContribRef: `href="/contributing/"`,
 		},
 		{
@@ -372,6 +418,7 @@ func TestGenerateBaseURLVariants(t *testing.T) {
 			wantPrefix:     "/labs/site",
 			wantHomeHref:   `href="/labs/site/"`,
 			wantStyleHref:  `href="/labs/site/style.css"`,
+			wantLandHref:   `href="/labs/site/landscape/"`,
 			wantContribRef: `href="/labs/site/contributing/"`,
 		},
 	}
@@ -388,10 +435,12 @@ func TestGenerateBaseURLVariants(t *testing.T) {
 				t.Fatalf("Generate(BaseURL=%q) failed: %v", tc.baseURL, err)
 			}
 
-			indexHTML := mustReadFile(t, filepath.Join(outDir, "index.html"))
-			for _, want := range []string{tc.wantHomeHref, tc.wantStyleHref, tc.wantContribRef} {
-				if !strings.Contains(indexHTML, want) {
-					t.Errorf("index.html missing %s", want)
+			for _, rel := range []string{"index.html", filepath.Join("landscape", "index.html")} {
+				pageHTML := mustReadFile(t, filepath.Join(outDir, rel))
+				for _, want := range []string{tc.wantHomeHref, tc.wantStyleHref, tc.wantLandHref, tc.wantContribRef} {
+					if !strings.Contains(pageHTML, want) {
+						t.Errorf("%s missing %s", rel, want)
+					}
 				}
 			}
 
@@ -408,9 +457,15 @@ func TestGenerateEmptyProjectsDir(t *testing.T) {
 		t.Fatalf("Generate() on empty dir failed: %v", err)
 	}
 
-	indexHTML := mustReadFile(t, filepath.Join(outDir, "index.html"))
-	if !strings.Contains(indexHTML, "No active public projects are listed yet.") {
-		t.Errorf("index.html missing empty-state message")
+	for _, rel := range []string{"index.html", filepath.Join("landscape", "index.html")} {
+		pageHTML := mustReadFile(t, filepath.Join(outDir, rel))
+		if !strings.Contains(pageHTML, "No active public projects are listed yet.") {
+			t.Errorf("%s missing empty-state message", rel)
+		}
+	}
+	landscapeHTML := mustReadFile(t, filepath.Join(outDir, "landscape", "index.html"))
+	if strings.Contains(landscapeHTML, `class="landscape-tile"`) {
+		t.Errorf("landscape/index.html should not render tiles for an empty projects directory")
 	}
 	verifyInternalLinks(t, outDir, DefaultBaseURL)
 }
