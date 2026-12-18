@@ -19,4 +19,5 @@ github:
   fullName: gke-labs/kueue-addons
   url: https://github.com/gke-labs/kueue-addons
   language: Go
+  stars: 11
   archived: false

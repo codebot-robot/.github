@@ -13,6 +13,7 @@
 # limitations under the License.
 
 name: hibernaut
+category: Scheduling, Scaling & Workloads
 github:
   fullName: gke-labs/hibernaut
   url: https://github.com/gke-labs/hibernaut
@@ -27,4 +28,5 @@ github:
     - kubernetes
     - kueue
     - spot-vms
+  stars: 9
   archived: false

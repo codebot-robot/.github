@@ -20,4 +20,5 @@ github:
   fullName: gke-labs/gemini-for-kubernetes-development
   url: https://github.com/gke-labs/gemini-for-kubernetes-development
   language: Go
+  stars: 26
   archived: false

@@ -25,4 +25,5 @@ github:
     - kubernetes
     - tpu
     - tpu-slice
+  stars: 5
   archived: false

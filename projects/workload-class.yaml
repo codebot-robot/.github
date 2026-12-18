@@ -20,4 +20,5 @@ github:
   fullName: gke-labs/workload-class
   url: https://github.com/gke-labs/workload-class
   language: Go
+  stars: 15
   archived: false

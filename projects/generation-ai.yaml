@@ -18,6 +18,8 @@ description: End-to-end solutions applying AI to real-world tasks, including ong
 github:
   fullName: gke-labs/generation-ai
   url: https://github.com/gke-labs/generation-ai
+  homepage: https://gke-labs.github.io/generation-ai/
   pagesURL: https://gke-labs.github.io/generation-ai/
   language: Go
+  stars: 3
   archived: false
