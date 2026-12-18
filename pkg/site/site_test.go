@@ -467,7 +467,176 @@ func TestGenerateEmptyProjectsDir(t *testing.T) {
 	if strings.Contains(landscapeHTML, `class="landscape-tile"`) {
 		t.Errorf("landscape/index.html should not render tiles for an empty projects directory")
 	}
+	if strings.Contains(landscapeHTML, `class="filter-chip"`) {
+		t.Errorf("landscape/index.html should not render quick-filter chips for an empty projects directory")
+	}
 	verifyInternalLinks(t, outDir, DefaultBaseURL)
+}
+
+func TestLandscapeAccentsMetadataAndFilters(t *testing.T) {
+	projectsDir := t.TempDir()
+	writeFixtures(t, projectsDir, map[string]string{
+		"ai.yaml": `name: ai-ops
+category: AI Agents & Operations
+github:
+  fullName: gke-labs/ai-ops
+  url: https://github.com/gke-labs/ai-ops
+  language: Python
+  archived: false
+`,
+		"sched.yaml": `name: workload-class
+title: WorkloadClass
+category: Scheduling, Scaling & Workloads
+github:
+  fullName: gke-labs/workload-class
+  url: https://github.com/gke-labs/workload-class
+  language: Go
+  archived: false
+`,
+		"net.yaml": `name: net-obs
+category: Networking, Observability & Storage
+homepage: https://gke-labs.github.io/net-obs/
+github:
+  fullName: gke-labs/net-obs
+  url: https://github.com/gke-labs/net-obs
+  language: Go
+  archived: false
+`,
+		"sand.yaml": `name: workspaces
+category: Sandboxes & Dev Environments
+github:
+  fullName: gke-labs/workspaces
+  url: https://github.com/gke-labs/workspaces
+  language: TypeScript
+  archived: false
+`,
+		"bench.yaml": `name: k8s-ai-bench
+category: Benchmarks & Evaluation
+homepage: https://gke-labs.github.io/k8s-ai-bench/
+homepageLabel: Leaderboard
+github:
+  fullName: gke-labs/k8s-ai-bench
+  url: https://github.com/gke-labs/k8s-ai-bench
+  language: Go
+  archived: false
+`,
+		"tool.yaml": `name: clix
+category: Tooling & Infrastructure
+github:
+  fullName: gke-labs/clix
+  url: https://github.com/gke-labs/clix
+  language: Go
+  archived: false
+`,
+		"custom.yaml": `name: custom-tool
+category: Custom Domain
+homepage: javascript:alert(1)
+github:
+  fullName: gke-labs/custom-tool
+  url: https://github.com/gke-labs/custom-tool
+  archived: false
+`,
+		"other.yaml": `name: uncategorized
+github:
+  fullName: gke-labs/uncategorized
+  url: https://github.com/gke-labs/uncategorized
+  archived: false
+`,
+		"archived-rust.yaml": `name: old-rust
+category: Tooling & Infrastructure
+homepage: https://old.example.com/
+github:
+  fullName: gke-labs/old-rust
+  url: https://github.com/gke-labs/old-rust
+  language: Rust
+  archived: true
+`,
+	})
+
+	outDir := filepath.Join(t.TempDir(), "dist")
+	if err := Generate(Options{ProjectsDir: projectsDir, OutDir: outDir, BaseURL: DefaultBaseURL}); err != nil {
+		t.Fatalf("Generate() failed: %v", err)
+	}
+
+	html := mustReadFile(t, filepath.Join(outDir, "landscape", "index.html"))
+
+	// Every known category must get a distinct accent and SVG icon; custom and Other Projects share neutral fallback.
+	catRe := regexp.MustCompile(`(?s)<section class="landscape-category" id="([^"]+)"[^>]*data-accent="([^"]+)"[^>]*>.*?<path d="([^"]+)"/>`)
+	matches := catRe.FindAllStringSubmatch(html, -1)
+	if len(matches) != 8 {
+		t.Fatalf("got %d landscape categories with accent+icon, want 8", len(matches))
+	}
+	accents, icons := make(map[string]string), make(map[string]string)
+	for _, m := range matches {
+		accents[m[1]] = m[2]
+		icons[m[1]] = m[3]
+	}
+	seenAccents, seenIcons := make(map[string]string), make(map[string]string)
+	for _, k := range knownCategories {
+		acc := accents[k.ID]
+		if acc == "" || acc == defaultCategoryAccent {
+			t.Errorf("known category %s got neutral/empty accent %q", k.ID, acc)
+		}
+		if prev, dup := seenAccents[acc]; dup {
+			t.Errorf("known categories %s and %s share accent %q", prev, k.ID, acc)
+		}
+		seenAccents[acc] = k.ID
+		ico := icons[k.ID]
+		if ico == "" || ico == defaultCategoryIcon {
+			t.Errorf("known category %s got fallback/empty icon %q", k.ID, ico)
+		}
+		if prev, dup := seenIcons[ico]; dup {
+			t.Errorf("known categories %s and %s share icon", prev, k.ID)
+		}
+		seenIcons[ico] = k.ID
+	}
+	for _, fallbackID := range []string{"custom-domain", "other-projects"} {
+		if accents[fallbackID] != defaultCategoryAccent {
+			t.Errorf("fallback category %s got accent %q, want %q", fallbackID, accents[fallbackID], defaultCategoryAccent)
+		}
+		if icons[fallbackID] != defaultCategoryIcon {
+			t.Errorf("fallback category %s did not use neutral fallback icon", fallbackID)
+		}
+	}
+
+	// Verify monogram computation, language cues, and safe live-site badges.
+	for _, want := range []string{
+		`data-title="WorkloadClass"`, `data-monogram="WC"`,
+		`data-title="clix"`, `data-monogram="CL"`,
+		`data-title="k8s-ai-bench"`, `data-monogram="KA"`, `<span class="tile-badge">Leaderboard</span>`,
+		`data-title="net-obs"`, `<span class="tile-badge">Website</span>`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("landscape/index.html missing %q", want)
+		}
+	}
+	if got := strings.Count(html, `<span class="tile-badge">`); got != 2 {
+		t.Errorf("got %d live-site tile badges, want 2 (unsafe javascript: and archived repos excluded)", got)
+	}
+
+	// Quick-filter chips must exclude archived languages and sort languages by descending count, followed by Live site.
+	chipRe := regexp.MustCompile(`(?s)data-filter-kind="([^"]+)" data-filter-value="([^"]+)"[^>]*>.*?<span class="chip-count">(\d+)</span>`)
+	chipMatches := chipRe.FindAllStringSubmatch(html, -1)
+	wantChips := [][3]string{
+		{"lang", "go", "4"},
+		{"lang", "python", "1"},
+		{"lang", "typescript", "1"},
+		{"live", "1", "2"},
+	}
+	if len(chipMatches) != len(wantChips) {
+		t.Fatalf("got %d quick-filter chips, want %d", len(chipMatches), len(wantChips))
+	}
+	for i, w := range wantChips {
+		got := [3]string{chipMatches[i][1], chipMatches[i][2], chipMatches[i][3]}
+		if got != w {
+			t.Errorf("chip[%d] = %v, want %v", i, got, w)
+		}
+	}
+	for _, unsafe := range []string{"innerHTML", "outerHTML", "insertAdjacentHTML"} {
+		if strings.Contains(html, unsafe) {
+			t.Errorf("landscape/index.html must not use %s", unsafe)
+		}
+	}
 }
 
 func TestGenerateErrors(t *testing.T) {
