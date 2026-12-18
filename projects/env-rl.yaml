@@ -20,4 +20,5 @@ github:
   fullName: gke-labs/env-rl
   url: https://github.com/gke-labs/env-rl
   language: Go
+  stars: 13
   archived: false

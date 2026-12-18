@@ -34,4 +34,5 @@ github:
     - observability
     - opentelemetry
     - prometheus
+  stars: 2
   archived: false

@@ -20,4 +20,5 @@ github:
   fullName: gke-labs/multicluster-leader-election
   url: https://github.com/gke-labs/multicluster-leader-election
   language: Go
+  stars: 3
   archived: false

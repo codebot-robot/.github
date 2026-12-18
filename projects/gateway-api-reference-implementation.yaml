@@ -20,4 +20,5 @@ github:
   fullName: gke-labs/gateway-api-reference-implementation
   url: https://github.com/gke-labs/gateway-api-reference-implementation
   language: Go
+  stars: 5
   archived: false

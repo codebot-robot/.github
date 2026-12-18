@@ -20,8 +20,10 @@ github:
   fullName: gke-labs/extensible-workload-autoscaler
   url: https://github.com/gke-labs/extensible-workload-autoscaler
   description: 'xAS: The Kubernetes Extensible Workload Autoscaler'
+  pagesURL: https://gke-labs.github.io/extensible-workload-autoscaler/
   language: Go
   topics:
     - autoscaling
     - kubernetes
+  stars: 10
   archived: false

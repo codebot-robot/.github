@@ -20,4 +20,5 @@ github:
   fullName: gke-labs/pod-migration
   url: https://github.com/gke-labs/pod-migration
   language: Go
+  stars: 19
   archived: false
