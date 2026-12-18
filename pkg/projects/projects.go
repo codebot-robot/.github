@@ -62,6 +62,7 @@ type GitHubMetadata struct {
 	PagesURL    string   `yaml:"pagesURL,omitempty"`
 	Language    string   `yaml:"language,omitempty"`
 	Topics      []string `yaml:"topics,omitempty"`
+	Stars       int      `yaml:"stars"`
 	Archived    bool     `yaml:"archived"`
 }
 
@@ -75,17 +76,18 @@ type SyncOptions struct {
 }
 
 type githubRepo struct {
-	Name        string   `json:"name"`
-	FullName    string   `json:"full_name"`
-	HTMLURL     string   `json:"html_url"`
-	Description string   `json:"description"`
-	Homepage    string   `json:"homepage"`
-	HasPages    bool     `json:"has_pages"`
-	Language    string   `json:"language"`
-	Topics      []string `json:"topics"`
-	Archived    bool     `json:"archived"`
-	Private     bool     `json:"private"`
-	Visibility  string   `json:"visibility"`
+	Name            string   `json:"name"`
+	FullName        string   `json:"full_name"`
+	HTMLURL         string   `json:"html_url"`
+	Description     string   `json:"description"`
+	Homepage        string   `json:"homepage"`
+	HasPages        bool     `json:"has_pages"`
+	Language        string   `json:"language"`
+	Topics          []string `json:"topics"`
+	StargazersCount int      `json:"stargazers_count"`
+	Archived        bool     `json:"archived"`
+	Private         bool     `json:"private"`
+	Visibility      string   `json:"visibility"`
 }
 
 // LoadFile reads and decodes a Project YAML file.
@@ -243,6 +245,7 @@ func syncRepoFile(outDir, org string, repo githubRepo) error {
 		PagesURL:    githubPagesURL(org, repo),
 		Language:    repo.Language,
 		Topics:      topics,
+		Stars:       repo.StargazersCount,
 		Archived:    repo.Archived,
 	}
 
