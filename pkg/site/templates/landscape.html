@@ -1,16 +1,31 @@
 {{define "content"}}
 <section class="landscape-page" aria-label="GKE Labs landscape">
   <div class="catalog-toolbar landscape-toolbar">
-    <div class="landscape-heading">
-      <h1>Landscape</h1>
-      <p class="catalog-count" aria-live="polite" data-total="{{.TotalProjects}}">
-        Showing {{.TotalProjects}} {{if eq .TotalProjects 1}}project{{else}}projects{{end}} across {{len .Categories}} {{if eq (len .Categories) 1}}category{{else}}categories{{end}}
-      </p>
+    <div class="landscape-toolbar-top">
+      <div class="landscape-heading">
+        <h1>Landscape</h1>
+        <p class="catalog-count" aria-live="polite" data-total="{{.TotalProjects}}">
+          Showing {{.TotalProjects}} {{if eq .TotalProjects 1}}project{{else}}projects{{end}} across {{len .Categories}} {{if eq (len .Categories) 1}}category{{else}}categories{{end}}
+        </p>
+      </div>
+      <div class="landscape-search-wrap">
+        <label class="catalog-search-label landscape-search" for="project-filter">
+          <span class="sr-only">Filter projects</span>
+          <input id="project-filter" type="search" placeholder="Filter {{.TotalProjects}} projects by name, language, or topic…" autocomplete="off">
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+        </label>
+        <button type="button" class="filter-clear" id="filter-clear" hidden>Clear</button>
+      </div>
     </div>
-    <label class="catalog-search-label landscape-search" for="project-filter">
-      <span class="sr-only">Filter projects</span>
-      <input id="project-filter" type="search" placeholder="Filter {{.TotalProjects}} projects by name, category, language, or topic…" autocomplete="off">
-    </label>
+    {{if .QuickFilters}}
+    <div class="landscape-filters" role="group" aria-label="Quick filters">
+      {{range .QuickFilters}}
+      <button type="button" class="filter-chip" data-filter-kind="{{.Kind}}" data-filter-value="{{.Value}}" aria-pressed="false">
+        {{if eq .Kind "lang"}}<span class="lang-dot" data-lang="{{.Value}}" aria-hidden="true"></span>{{end}}{{.Label}} <span class="chip-count">{{.Count}}</span>
+      </button>
+      {{end}}
+    </div>
+    {{end}}
   </div>
 
   <p class="catalog-empty"{{if gt .TotalProjects 0}} hidden{{end}}>
@@ -20,19 +35,31 @@
   {{if gt .TotalProjects 0}}
   <div class="landscape-grid">
     {{range $cat := .Categories}}
-    <section class="landscape-category" id="{{$cat.ID}}" data-category="{{$cat.ID}}">
+    <section class="landscape-category" id="{{$cat.ID}}" data-category="{{$cat.ID}}" data-accent="{{$cat.Accent}}">
       <header class="landscape-category-header">
-        <h2>{{$cat.Title}}</h2>
-        <span class="category-badge">{{len $cat.Projects}}</span>
+        <div class="category-title-wrap">
+          <svg class="category-icon" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{$cat.Icon}}"/></svg>
+          <h2>{{$cat.Title}}</h2>
+        </div>
+        <span class="category-badge" data-total="{{len $cat.Projects}}">{{len $cat.Projects}}</span>
       </header>
       <div class="landscape-tiles">
         {{range $cat.Projects}}
-        <button type="button" class="landscape-tile" title="{{.Title}}"
+        <button type="button" class="landscape-tile" title="{{.Title}}{{if .Description}} — {{.Description}}{{end}}"
           data-search="{{.SearchText}}" data-title="{{.Title}}" data-slug="{{.Slug}}"
           data-category="{{$cat.Title}}" data-description="{{.Description}}" data-repo="{{.RepoURL}}"
+          data-monogram="{{.Monogram}}"{{if .Language}} data-lang="{{.LanguageKey}}" data-lang-label="{{.Language}}"{{end}}
           {{if .Homepage}}data-homepage="{{.Homepage}}" data-homepage-label="{{.HomepageLabel}}"{{end}}>
-          <span class="tile-title">{{.Title}}</span>
-          <span class="tile-sub">{{if .Description}}{{.Description}}{{else}}{{.Slug}}{{end}}</span>
+          <span class="tile-monogram" aria-hidden="true">{{.Monogram}}</span>
+          <span class="tile-body">
+            <span class="tile-title">{{.Title}}</span>
+            {{if or .Language .Homepage}}
+            <span class="tile-meta">
+              {{if .Language}}<span class="tile-lang" data-lang="{{.LanguageKey}}"><span class="lang-dot" aria-hidden="true"></span>{{.Language}}</span>{{end}}
+              {{if .Homepage}}<span class="tile-badge">{{.HomepageLabel}}</span>{{end}}
+            </span>
+            {{end}}
+          </span>
         </button>
         {{end}}
       </div>
@@ -45,57 +72,98 @@
 <dialog class="landscape-dialog" id="landscape-dialog" aria-labelledby="landscape-dialog-title">
   <div class="dialog-body">
     <div class="dialog-header">
-      <div>
-        <p class="dialog-category" id="landscape-dialog-category"></p>
-        <h2 class="dialog-title" id="landscape-dialog-title"></h2>
+      <div class="dialog-heading-wrap">
+        <span class="tile-monogram dialog-monogram" id="landscape-dialog-monogram" aria-hidden="true"></span>
+        <div>
+          <p class="dialog-category" id="landscape-dialog-category"></p>
+          <h2 class="dialog-title" id="landscape-dialog-title"></h2>
+        </div>
       </div>
       <button type="button" class="dialog-close" aria-label="Close project details">×</button>
     </div>
-    <code class="project-repo" id="landscape-dialog-slug"></code>
+    <div class="dialog-meta-row">
+      <code class="project-repo" id="landscape-dialog-slug"></code>
+      <span class="tile-lang dialog-lang" id="landscape-dialog-lang" hidden><span class="lang-dot" aria-hidden="true"></span><span id="landscape-dialog-lang-text"></span></span>
+    </div>
     <p class="project-description" id="landscape-dialog-desc"></p>
-    <div class="project-links">
-      <a class="project-link project-link-website" id="landscape-dialog-website" hidden></a>
-      <a class="project-link project-link-code" id="landscape-dialog-code">Code ↗</a>
+    <div class="dialog-footer">
+      <div class="project-links">
+        <a class="project-link project-link-website" id="landscape-dialog-website" hidden></a>
+        <a class="project-link project-link-code" id="landscape-dialog-code">Code ↗</a>
+      </div>
+      <div class="dialog-nav-group">
+        <button type="button" class="dialog-nav" id="landscape-dialog-prev" aria-label="Previous project">← Prev</button>
+        <span class="dialog-pos" id="landscape-dialog-pos" aria-live="polite"></span>
+        <button type="button" class="dialog-nav" id="landscape-dialog-next" aria-label="Next project">Next →</button>
+      </div>
     </div>
   </div>
 </dialog>
 
 <script>
 (() => {
-  const input = document.getElementById('project-filter');
-  const countEl = document.querySelector('.catalog-count');
-  const emptyEl = document.querySelector('.catalog-empty');
+  const el = (id) => document.getElementById(id);
+  const input = el('project-filter'), clearBtn = el('filter-clear'), dialog = el('landscape-dialog');
+  const countEl = document.querySelector('.catalog-count'), emptyEl = document.querySelector('.catalog-empty');
   const categories = Array.from(document.querySelectorAll('.landscape-category'));
+  const tiles = Array.from(document.querySelectorAll('.landscape-tile'));
+  const chips = Array.from(document.querySelectorAll('.filter-chip'));
   const plural = (n, one, many) => (n === 1 ? one : many);
+  let activeLang = '', liveOnly = false, activeTile = null;
 
-  if (input && countEl && emptyEl) {
+  const applyFilter = () => {
+    if (!input || !countEl || !emptyEl) return;
     const total = Number(countEl.getAttribute('data-total') || '0');
-    input.addEventListener('input', () => {
-      const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      let visible = 0, visibleCats = 0;
-      for (const cat of categories) {
-        let n = 0;
-        for (const tile of cat.querySelectorAll('.landscape-tile')) {
-          const match = terms.every((t) => (tile.dataset.search || '').includes(t));
-          tile.hidden = !match;
-          if (match) n += 1;
-        }
-        cat.hidden = n === 0;
-        const badge = cat.querySelector('.category-badge');
-        if (badge) badge.textContent = String(n);
-        if (n > 0) visibleCats += 1;
-        visible += n;
+    const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const filtering = terms.length > 0 || activeLang !== '' || liveOnly;
+    let visible = 0, visibleCats = 0;
+
+    for (const cat of categories) {
+      const catTiles = cat.querySelectorAll('.landscape-tile');
+      let n = 0;
+      for (const tile of catTiles) {
+        const d = tile.dataset;
+        const match = terms.every((t) => (d.search || '').includes(t)) &&
+          (!activeLang || d.lang === activeLang) && (!liveOnly || Boolean(d.homepage));
+        tile.classList.toggle('is-dimmed', filtering && !match);
+        if (match) n += 1;
       }
-      emptyEl.hidden = visible > 0;
-      countEl.textContent = terms.length === 0
-        ? `Showing ${total} ${plural(total, 'project', 'projects')} across ${categories.length} ${plural(categories.length, 'category', 'categories')}`
-        : `Showing ${visible} of ${total} ${plural(total, 'project', 'projects')} across ${visibleCats} ${plural(visibleCats, 'category', 'categories')}`;
+      cat.classList.toggle('is-empty', filtering && n === 0);
+      const badge = cat.querySelector('.category-badge');
+      if (badge) badge.textContent = filtering ? `${n}/${catTiles.length}` : String(catTiles.length);
+      if (n > 0) visibleCats += 1;
+      visible += n;
+    }
+
+    emptyEl.hidden = visible > 0;
+    if (clearBtn) clearBtn.hidden = !filtering;
+    countEl.textContent = !filtering
+      ? `Showing ${total} ${plural(total, 'project', 'projects')} across ${categories.length} ${plural(categories.length, 'category', 'categories')}`
+      : `Showing ${visible} of ${total} ${plural(total, 'project', 'projects')} across ${visibleCats} ${plural(visibleCats, 'category', 'categories')}`;
+  };
+
+  const resetFilters = () => {
+    if (input) input.value = '';
+    activeLang = ''; liveOnly = false;
+    for (const c of chips) c.setAttribute('aria-pressed', 'false');
+    applyFilter();
+  };
+
+  if (input) {
+    input.addEventListener('input', applyFilter);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Escape' && input.value) { e.preventDefault(); input.value = ''; applyFilter(); } });
+  }
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      const { filterKind, filterValue } = chip.dataset;
+      if (filterKind === 'lang') activeLang = activeLang === filterValue ? '' : filterValue;
+      if (filterKind === 'live') liveOnly = !liveOnly;
+      for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.filterKind === 'lang' ? c.dataset.filterValue === activeLang : liveOnly));
+      applyFilter();
     });
   }
+  if (clearBtn) clearBtn.addEventListener('click', () => { resetFilters(); if (input) input.focus(); });
 
-  const dialog = document.getElementById('landscape-dialog');
-  if (!dialog) return;
-  const el = (id) => document.getElementById(id);
   const setLink = (node, url, label) => {
     if (url && /^https?:\/\//i.test(url)) {
       node.href = url;
@@ -106,23 +174,58 @@
       node.removeAttribute('href');
     }
   };
-  for (const tile of document.querySelectorAll('.landscape-tile')) {
-    tile.addEventListener('click', () => {
-      const d = tile.dataset;
-      el('landscape-dialog-category').textContent = d.category || '';
-      el('landscape-dialog-title').textContent = d.title || '';
-      el('landscape-dialog-slug').textContent = d.slug || '';
-      const desc = el('landscape-dialog-desc');
-      desc.textContent = d.description || '';
-      desc.hidden = !d.description;
-      setLink(el('landscape-dialog-website'), d.homepage, d.homepageLabel || 'Website');
-      setLink(el('landscape-dialog-code'), d.repo, '');
-      dialog.showModal();
-    });
+  const navList = () => {
+    const matched = tiles.filter((t) => !t.classList.contains('is-dimmed'));
+    return matched.length > 0 && (!activeTile || matched.includes(activeTile)) ? matched : tiles;
+  };
+  const openTile = (tile) => {
+    if (!dialog || !tile) return;
+    activeTile = tile;
+    const d = tile.dataset, cat = tile.closest('.landscape-category');
+    dialog.dataset.accent = cat ? cat.dataset.accent || 'slate' : 'slate';
+    el('landscape-dialog-monogram').textContent = d.monogram || '';
+    el('landscape-dialog-category').textContent = d.category || '';
+    el('landscape-dialog-title').textContent = d.title || '';
+    el('landscape-dialog-slug').textContent = d.slug || '';
+    const langWrap = el('landscape-dialog-lang');
+    langWrap.hidden = !d.langLabel;
+    if (d.langLabel) { langWrap.dataset.lang = d.lang || ''; el('landscape-dialog-lang-text').textContent = d.langLabel; }
+    const desc = el('landscape-dialog-desc');
+    desc.textContent = d.description || '';
+    desc.hidden = !d.description;
+    setLink(el('landscape-dialog-website'), d.homepage, d.homepageLabel || 'Website');
+    setLink(el('landscape-dialog-code'), d.repo, '');
+    const list = navList(), idx = Math.max(0, list.indexOf(tile));
+    el('landscape-dialog-pos').textContent = `${idx + 1} / ${list.length}`;
+    el('landscape-dialog-prev').disabled = el('landscape-dialog-next').disabled = list.length <= 1;
+    if (!dialog.open) dialog.showModal();
+  };
+  const stepTile = (delta) => {
+    const list = navList();
+    if (list.length > 1) openTile(list[(list.indexOf(activeTile) + delta + list.length) % list.length]);
+  };
+
+  for (const tile of tiles) tile.addEventListener('click', () => openTile(tile));
+  if (dialog) {
+    dialog.querySelector('.dialog-close')?.addEventListener('click', () => dialog.close());
+    el('landscape-dialog-prev').addEventListener('click', () => stepTile(-1));
+    el('landscape-dialog-next').addEventListener('click', () => stepTile(1));
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   }
-  const closeBtn = dialog.querySelector('.dialog-close');
-  if (closeBtn) closeBtn.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  document.addEventListener('keydown', (e) => {
+    if (dialog && dialog.open) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stepTile(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); stepTile(1); }
+      return;
+    }
+    const ae = document.activeElement;
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && input &&
+        (!ae || (!/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && !ae.isContentEditable))) {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    }
+  });
 })();
 </script>
 {{end}}
