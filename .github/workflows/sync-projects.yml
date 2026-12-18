@@ -1,0 +1,105 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: Sync Projects
+
+on:
+  schedule:
+    # Run daily off the top of the hour to avoid cron congestion.
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: sync-projects
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: Sync projects catalog
+    if: github.event_name == 'workflow_dispatch' || github.repository == 'gke-labs/.github'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # push the sync-projects branch
+      pull-requests: write # open or update the catalog sync pull request
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # ratchet:actions/setup-go@v7.1.0
+        with:
+          go-version-file: 'go.mod'
+
+      - name: Sync projects
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: go run ./cmd/sync-projects -org gke-labs -out projects
+
+      - name: Stamp license headers
+        run: go run github.com/gke-labs/gke-labs-infra/ap@latest generate
+
+      - name: Open or update pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$(git status --porcelain -- projects/)" ]; then
+            echo "No changes in projects/; nothing to do."
+            exit 0
+          fi
+
+          branch="sync-projects"
+          git_auth() {
+            git -c credential.helper='' -c credential.helper='!gh auth git-credential' "$@"
+          }
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "$branch"
+          git add -- projects/
+          if git diff --cached --quiet -- projects/; then
+            echo "No staged changes in projects/; nothing to do."
+            exit 0
+          fi
+
+          git commit -m "catalog: sync projects/*.yaml from gke-labs" -m "Automated sync via cmd/sync-projects and ap generate."
+
+          pr_url="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --head "$branch" --json url,isCrossRepository --jq '[.[] | select(.isCrossRepository | not)][0].url // empty')"
+          remote_ref="$(git_auth ls-remote --heads origin "refs/heads/${branch}")"
+
+          if [ -n "$remote_ref" ]; then
+            git_auth fetch --depth=1 origin "$branch"
+            remote_sha="$(git rev-parse FETCH_HEAD)"
+            if [ -n "$pr_url" ] && git diff --quiet FETCH_HEAD HEAD -- projects/; then
+              echo "Pull request ${pr_url} already has the latest projects/ changes; skipping push."
+              exit 0
+            fi
+            git_auth push --force-with-lease="refs/heads/${branch}:${remote_sha}" origin "HEAD:refs/heads/${branch}"
+          else
+            git_auth push origin "HEAD:refs/heads/${branch}"
+          fi
+
+          if [ -n "$pr_url" ]; then
+            echo "Updated existing pull request: ${pr_url}"
+          else
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" --title "catalog: sync projects/*.yaml from gke-labs" --body 'Automated sync of `projects/*.yaml` from the `gke-labs` GitHub organization using `cmd/sync-projects` and `ap generate`.'
+          fi
