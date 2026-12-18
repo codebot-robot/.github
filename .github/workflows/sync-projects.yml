@@ -83,7 +83,7 @@ jobs:
 
           git commit -m "catalog: sync projects/*.yaml from gke-labs" -m "Automated sync via cmd/sync-projects and ap generate."
 
-          pr_url="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --head "$branch" --json url --jq '.[0].url')"
+          pr_url="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --head "$branch" --json url,isCrossRepository --jq '[.[] | select(.isCrossRepository | not)][0].url // empty')"
           remote_ref="$(git_auth ls-remote --heads origin "refs/heads/${branch}")"
 
           if [ -n "$remote_ref" ]; then
